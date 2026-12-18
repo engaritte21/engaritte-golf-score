@@ -1,114 +1,306 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
 <title>ENGARITTE GOLF SCORE</title>
 <style>
-:root{--bg:#f3f4f6;--ink:#172033;--muted:#687386;--line:#e2e6ec;--dark:#111827;--gold:#b99a55;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{background:var(--dark);color:white;padding:22px 18px 18px;text-align:center}
-.brand{font-size:12px;letter-spacing:3px;color:#d5bd83}.sub{font-size:11px;color:#c5cad3;letter-spacing:2px;margin-top:5px}
+:root{--bg:#f3f4f6;--ink:#172033;--muted:#687386;--line:#e2e6ec;--dark:#111827;--gold:#b99a55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--dark);color:white;padding:22px;text-align:center}
+.brand{font-size:12px;letter-spacing:4px;color:#d5bd83}
 main{max-width:680px;margin:auto;padding:14px 12px 40px}
-.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #10182808}
-h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input,select,button{font:inherit}
-input[type=text],input[type=date],input[type=number]{border:1px solid #d6dbe3;border-radius:9px;padding:10px;background:white;color:var(--ink);min-width:0}
-.course{flex:1;min-width:130px}.date{width:145px}
-button{border:0;border-radius:10px;padding:11px 14px;background:var(--dark);color:white;font-weight:650}
-button.secondary{background:#edf0f4;color:#263247}button.gold{background:var(--gold);color:#151515}
-button.small{padding:7px 10px;font-size:12px}
-.status{font-size:11px;color:#16804a;margin-top:9px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}
+h2{font-size:16px;margin:0 0 12px}
+.row,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;border:1px solid #d6dbe3;border-radius:8px;padding:9px;min-width:0}
+.course{flex:1;min-width:130px}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--dark);color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#edf0f4;color:#263247}
+.gold{background:var(--gold);color:#151515}
+.danger{background:#a83232}
+.small{padding:6px 9px;font-size:12px}
+.status,.muted,.note{font-size:12px;color:var(--muted)}
+.status{margin-top:9px;color:#16804a}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:490px;font-size:12px}
 th,td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center}
-th{color:var(--muted);font-weight:600;background:#fafbfc}
-td:first-child,th:first-child{text-align:left;padding-left:8px}
-td input{width:48px;padding:7px 3px!important;text-align:center}
-td.hole{font-weight:700}
-.totals{display:flex;gap:8px;margin-top:12px}
-.metric{background:#f6f7f9;border-radius:10px;padding:10px;flex:1;text-align:center}
-.metric b{display:block;font-size:21px}.metric span{font-size:11px;color:var(--muted)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.history-item{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
-.history-item:last-child{border:0}.history-item b{font-size:14px}
-.pill{font-size:11px;color:#5b6472;background:#eef1f5;border-radius:20px;padding:4px 8px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.note{font-size:11px;line-height:1.6;color:var(--muted)}
-@media(max-width:390px){header{padding:18px 12px}.panel{padding:12px}.date{width:130px}.stats{grid-template-columns:repeat(3,1fr)}}
+th{color:var(--muted);background:#fafbfc}
+td:first-child,th:first-child{text-align:left}
+td input{width:48px;padding:7px 2px;text-align:center}
+.totals,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{background:#f4f5f7;border-radius:10px;padding:10px;text-align:center}
+.metric b{display:block;font-size:21px}
+.metric span{font-size:11px;color:var(--muted)}
+.actions{margin-top:12px}
+.history-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.history-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.history-detail{display:none;margin-top:10px}
+.history-detail.open{display:block}
+.hole-detail{font-size:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.note{line-height:1.7}
 </style>
 </head>
 <body>
-<header><div class="brand">ENGARITTE</div><div style="font-size:20px;font-weight:750;letter-spacing:1px;margin-top:6px">GOLF SCORE</div><div class="sub">MY ROUND · MY RECORD</div></header>
+<header>
+<div class="brand">ENGARITTE</div>
+<div style="font-size:21px;font-weight:bold;letter-spacing:2px;margin-top:7px">GOLF SCORE</div>
+<div style="font-size:11px;color:#c5cad3;margin-top:5px">MY ROUND · MY RECORD</div>
+</header>
 <main>
 <section class="panel">
 <h2>ラウンド情報</h2>
-<div class="row"><input id="course" class="course" type="text" placeholder="ゴルフ場名"><input id="date" class="date" type="date"></div>
-<div class="status" id="saveStatus">入力内容はこのスマホに自動保存されます</div>
+<div class="row">
+<input id="course" class="course" type="text" placeholder="ゴルフ場名">
+<input id="date" type="date">
+</div>
+<div class="status" id="saveStatus">自動保存準備完了</div>
 </section>
+
 <section class="panel">
 <h2>スコア入力</h2>
-<div class="tablewrap"><table><thead><tr><th>ホール</th><th>PAR</th><th>スコア</th><th>パット</th><th>OB</th><th>ハザード</th></tr></thead><tbody id="scoreRows"></tbody><tfoot><tr><th>合計</th><th id="parTotal">72</th><th id="scoreTotal">0</th><th id="puttTotal">0</th><th id="obTotal">0</th><th id="hazTotal">0</th></tr></tfoot></table></div>
-<div class="totals"><div class="metric"><b id="outTotal">0</b><span>前半</span></div><div class="metric"><b id="inTotal">0</b><span>後半</span></div><div class="metric"><b id="grandTotal">0</b><span>合計スコア</span></div></div>
-<div class="actions"><button class="gold" id="saveRound">このラウンドを保存</button><button class="secondary" id="clearRound">入力をクリア</button></div>
-<p class="note">※ PARも各ホールごとに変更できます（初期値は一般的なPAR設定です）。スコア・パット・OB・ハザード・PARは入力するたびに自動保存。ラウンド終了後に「このラウンドを保存」を押すと記録一覧に追加されます。</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>ホール</th><th>PAR</th><th>スコア</th><th>パット</th><th>OB</th><th>ハザード</th></tr></thead>
+<tbody id="scoreRows"></tbody>
+<tfoot><tr><th>合計</th><th id="parTotal">72</th><th id="scoreTotal">0</th><th id="puttTotal">0</th><th id="obTotal">0</th><th id="hazTotal">0</th></tr></tfoot>
+</table>
+</div>
+<div class="totals">
+<div class="metric"><b id="outTotal">0</b><span>前半</span></div>
+<div class="metric"><b id="inTotal">0</b><span>後半</span></div>
+<div class="metric"><b id="grandTotal">0</b><span>合計スコア</span></div>
+</div>
+<div class="actions">
+<button class="gold" id="saveRound">このラウンドを保存</button>
+<button class="secondary" id="clearRound">入力をクリア</button>
+</div>
+<p class="note">数字を入力すると自動保存されます。ラウンド終了後に保存ボタンを押してください。</p>
 </section>
+
 <section class="panel">
-<h2>過去の記録・比較</h2>
+<h2>過去の記録・スコア比較</h2>
 <div class="stats">
 <div class="metric"><b id="best">—</b><span>ベスト</span></div>
 <div class="metric"><b id="average">—</b><span>平均</span></div>
 <div class="metric"><b id="last">—</b><span>前回</span></div>
 </div>
-<div id="history" style="margin-top:10px"><div class="muted">保存したラウンドはここに表示されます。</div></div>
+<div id="history" style="margin-top:10px"></div>
 </section>
+
+<section class="panel">
+<h2>データのバックアップ</h2>
+<div class="actions">
+<button id="exportData" class="secondary">記録をバックアップ</button>
+<button id="importButton" class="secondary">バックアップを復元</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="note">スマホの故障や機種変更に備えて、定期的にバックアップしてください。復元すると現在の記録はバックアップ内容に置き換わります。</p>
+</section>
+
 <section class="panel">
 <h2>使い方</h2>
-<p class="note">① ゴルフ場名を入力　② 各ホールの数字を入力　③ 入力は自動保存　④ ラウンド終了後に保存ボタン。過去の記録とベスト・平均・前回スコアを比べられます。</p>
-<p class="note">この試作品は、データをこのスマホのブラウザ内に保存します。同じスマホ・同じブラウザなら次回も残りますが、別のスマホへの移行や共有には対応していません。ブラウザのデータ削除・端末変更の前には記録が消える可能性があります。</p>
+<p class="note">① ゴルフ場名と日付を入力<br>② 18ホールの数字を入力<br>③ 入力内容は自動保存<br>④ ラウンド終了後に保存<br>⑤ 過去の記録を開いてスコアを比較</p>
+<p class="note">記録はこのスマホのブラウザ内に保存されます。同じブラウザで利用してください。別端末への同期はバックアップ・復元で行います。</p>
 </section>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
 const KEY='engarittee_golf_v1';
-const blank=()=>({course:'',date:new Date().toISOString().slice(0,10),holes:Array.from({length:18},(_,i)=>({par:[4,4,3,5,4,4,3,5,4,4,4,3,5,4,4,3,4,5][i],score:'',putt:'',ob:'',haz:' '}))});
+const pars=[4,4,3,5,4,4,3,5,4,4,4,3,5,4,4,3,4,5];
+
+function today(){
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function blank(){
+ return {course:'',date:today(),holes:pars.map(par=>({par,score:'',putt:'',ob:'',haz:''}))};
+}
 let state={current:blank(),rounds:[]};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){state={...state,...saved};}}catch(e){}
-function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('saveStatus').textContent='✓ 自動保存済み · '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});}
-function val(x){const n=Number(x);return Number.isFinite(n)&&x!==''?n:0}
+
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(saved){
+  state.current=saved.current||blank();
+  state.rounds=Array.isArray(saved.rounds)?saved.rounds:[];
+  state.current.holes=Array.from({length:18},(_,i)=>({
+   ...blank().holes[i],
+   ...(state.current.holes||[])[i]
+  }));
+ }
+}catch(e){}
+
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  $('saveStatus').textContent='✓ 自動保存済み '+new Date().toLocaleTimeString('ja-JP');
+ }catch(e){
+  $('saveStatus').textContent='保存できません。バックアップを確認してください。';
+ }
+}
+function num(v){return v===''||v==null?0:Math.max(0,Number(v)||0)}
+function total(a,b,k){
+ return state.current.holes.slice(a,b).reduce((s,h)=>s+num(h[k]),0);
+}
 function renderRows(){
- $('course').value=state.current.course||'';$('date').value=state.current.date||'';
- $('scoreRows').innerHTML=state.current.holes.map((h,i)=>`<tr><td class="hole">${i+1}</td><td><input type="number" inputmode="numeric" min="3" max="6" data-hole="${i}" data-key="par" value="${h.par}" aria-label="${i+1}番 PAR"></td>${['score','putt','ob','haz'].map(k=>`<td><input type="number" inputmode="numeric" min="0" max="20" data-hole="${i}" data-key="${k}" value="${h[k]??''}" aria-label="${i+1}番 ${k}"></td>`).join('')}</tr>`).join('');
- document.querySelectorAll('[data-hole]').forEach(el=>el.addEventListener('input',e=>{const i=+e.target.dataset.hole,k=e.target.dataset.key;state.current.holes[i][k]=e.target.value;updateTotals();persist();}));
+ $('course').value=state.current.course||'';
+ $('date').value=state.current.date||today();
+ $('scoreRows').innerHTML=state.current.holes.map((h,i)=>`
+ <tr>
+ <td>${i+1}</td>
+ ${['par','score','putt','ob','haz'].map(k=>`
+ <td><input type="number" min="0" max="99" inputmode="numeric"
+ data-hole="${i}" data-key="${k}" value="${h[k]??''}"></td>
+ `).join('')}
+ </tr>`).join('');
+ document.querySelectorAll('[data-hole]').forEach(el=>{
+  el.addEventListener('input',e=>{
+   const i=Number(e.target.dataset.hole);
+   const k=e.target.dataset.key;
+   state.current.holes[i][k]=e.target.value;
+   updateTotals();
+   persist();
+  });
+ });
  updateTotals();
 }
 function updateTotals(){
- const hs=state.current.holes, sum=(a,b,k)=>hs.slice(a,b).reduce((s,h)=>s+val(h[k]),0);
- $('parTotal').textContent=hs.reduce((s,h)=>s+val(h.par),0);
- $('scoreTotal').textContent=sum(0,18,'score');$('puttTotal').textContent=sum(0,18,'putt');$('obTotal').textContent=sum(0,18,'ob');$('hazTotal').textContent=sum(0,18,'haz');
- $('outTotal').textContent=sum(0,9,'score');$('inTotal').textContent=sum(9,18,'score');$('grandTotal').textContent=sum(0,18,'score');
+ const h=state.current.holes;
+ $('parTotal').textContent=h.reduce((s,x)=>s+num(x.par),0);
+ ['score','putt','ob','haz'].forEach(k=>{
+  $(k==='score'?'scoreTotal':k==='putt'?'puttTotal':k==='ob'?'obTotal':'hazTotal').textContent=total(0,18,k);
+ });
+ $('outTotal').textContent=total(0,9,'score');
+ $('inTotal').textContent=total(9,18,'score');
+ $('grandTotal').textContent=total(0,18,'score');
 }
 $('course').addEventListener('input',e=>{state.current.course=e.target.value;persist()});
 $('date').addEventListener('change',e=>{state.current.date=e.target.value;persist()});
+
 $('saveRound').onclick=()=>{
- const c=state.current,score=c.holes.reduce((s,h)=>s+val(h.score),0);
- if(!c.holes.some(h=>h.score!=='')){alert('スコアを1ホール以上入力してください。');return;}
- state.rounds.unshift({id:Date.now(),course:c.course||'ゴルフ場未入力',date:c.date,score,putts:c.holes.reduce((s,h)=>s+val(h.putt),0),ob:c.holes.reduce((s,h)=>s+val(h.ob),0),haz:c.holes.reduce((s,h)=>s+val(h.haz),0),holes:JSON.parse(JSON.stringify(c.holes))});
- state.current=blank();persist();renderRows();renderHistory();alert('ラウンドを保存しました。');
+ const c=state.current;
+ if(!c.holes.some(h=>h.score!=='')){
+  alert('スコアを1ホール以上入力してください。');
+  return;
+ }
+ const round={
+  id:Date.now(),
+  course:c.course||'ゴルフ場未入力',
+  date:c.date||today(),
+  score:total(0,18,'score'),
+  putts:total(0,18,'putt'),
+  ob:total(0,18,'ob'),
+  haz:total(0,18,'haz'),
+  holes:JSON.parse(JSON.stringify(c.holes))
+ };
+ state.rounds.unshift(round);
+ state.current=blank();
+ persist();
+ renderRows();
+ renderHistory();
+ alert('ラウンドを保存しました！');
 };
-$('clearRound').onclick=()=>{if(confirm('入力中の内容をクリアしますか？')){state.current=blank();persist();renderRows();}};
+
+$('clearRound').onclick=()=>{
+ if(confirm('入力中の内容をクリアしますか？')){
+  state.current=blank();
+  persist();
+  renderRows();
+ }
+};
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
 function renderHistory(){
- const rs=state.rounds||[];
- if(!rs.length){$('history').innerHTML='<div class="muted">保存したラウンドはここに表示されます。</div>';['best','average','last'].forEach(id=>$(id).textContent='—');return;}
- const scores=rs.map(r=>r.score).filter(n=>n>0);
+ const rs=state.rounds;
+ if(!rs.length){
+  $('history').innerHTML='<p class="muted">まだ記録はありません。</p>';
+  ['best','average','last'].forEach(id=>$(id).textContent='—');
+  return;
+ }
+ const scores=rs.map(r=>Number(r.score)).filter(n=>n>0);
  $('best').textContent=scores.length?Math.min(...scores):'—';
  $('average').textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—';
  $('last').textContent=rs[0].score||'—';
- $('history').innerHTML=rs.map(r=>`<div class="history-item"><div><b>${escapeHtml(r.course)}</b><div class="muted">${r.date} · パット ${r.putts} · OB ${r.ob} · ハザード ${r.haz}</div></div><div style="text-align:right"><b>${r.score}</b><div class="muted">打</div></div></div>`).join('');
+
+ $('history').innerHTML=rs.map(r=>`
+ <div class="history-item">
+  <div class="history-head">
+   <div>
+    <b>${esc(r.course)}</b>
+    <div class="muted">${esc(r.date)} · パット ${num(r.putts)} · OB ${num(r.ob)} · ハザード ${num(r.haz)}</div>
+    <b style="font-size:19px">${num(r.score)} 打</b>
+   </div>
+   <div>
+    <button class="secondary small" data-detail="${r.id}">詳細</button>
+    <button class="danger small" data-delete="${r.id}">削除</button>
+   </div>
+  </div>
+  <div class="history-detail" id="detail-${r.id}">
+   ${(r.holes||[]).map((h,i)=>`
+    <div class="hole-detail">${i+1}番：PAR ${num(h.par)} ／ スコア ${num(h.score)} ／ パット ${num(h.putt)} ／ OB ${num(h.ob)} ／ ハザード ${num(h.haz)}</div>
+   `).join('')}
+  </div>
+ </div>
+ `).join('');
+
+ document.querySelectorAll('[data-detail]').forEach(btn=>{
+  btn.onclick=()=>{
+   const el=$('detail-'+btn.dataset.detail);
+   el.classList.toggle('open');
+   btn.textContent=el.classList.contains('open')?'閉じる':'詳細';
+  };
+ });
+ document.querySelectorAll('[data-delete]').forEach(btn=>{
+  btn.onclick=()=>{
+   if(confirm('このラウンドの記録を削除しますか？')){
+    state.rounds=state.rounds.filter(r=>String(r.id)!==btn.dataset.delete);
+    persist();
+    renderHistory();
+   }
+  };
+ });
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-renderRows();renderHistory();
+
+$('exportData').onclick=()=>{
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='ENGARITTE_GOLF_BACKUP.json';
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
+$('importButton').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data.current||!Array.isArray(data.rounds))throw Error();
+  if(!confirm('現在の記録をバックアップ内容に置き換えますか？'))return;
+  state=data;
+  persist();
+  renderRows();
+  renderHistory();
+  alert('バックアップを復元しました。');
+ }catch(err){
+  alert('このバックアップファイルは読み込めませんでした。');
+ }
+ e.target.value='';
+};
+
+renderRows();
+renderHistory();
 </script>
-</body></html>
+</body>
+</html>
